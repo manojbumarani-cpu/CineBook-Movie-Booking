@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>CineBook - Ultimate Booking Platform</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #0b0f19; color: #ffffff; font-family: 'Segoe UI', sans-serif; padding-bottom: 60px; }
+        
+        nav { background-color: #111827; padding: 15px 50px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f2937; }
+        .logo { font-size: 22px; font-weight: bold; color: #ef4444; }
+        .nav-right { display: flex; align-items: center; gap: 25px; }
+        .nav-links { display: flex; gap: 20px; list-style: none; }
+        .nav-links a { color: #9ca3af; text-decoration: none; font-size: 14px; }
+        .nav-links .active { color: #ffffff; font-weight: 600; }
+        
+        .login-box input { padding: 6px 12px; background: #1f2937; border: 1px solid #374151; color: white; border-radius: 6px; font-size: 13px; }
+        .login-box button { background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+
+        .hero { text-align: center; padding: 30px 20px; }
+        .hero h1 { font-size: 36px; margin-bottom: 8px; }
+        .user-status { color: #facc15; font-weight: 600; margin-bottom: 20px; font-size: 14px; }
+
+        .search-container { max-width: 500px; margin: 0 auto 30px auto; }
+        .search-input { width: 100%; padding: 12px 20px; background-color: #111827; border: 1px solid #1f2937; border-radius: 30px; color: white; outline: none; }
+
+        .main-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .movie-grid { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        
+        .movie-card { background-color: #111827; border: 1px solid #1f2937; border-radius: 12px; width: 220px; padding: 20px; position: relative; display: flex; flex-direction: column; align-items: center; }
+        .movie-card.hidden { display: none; }
+        .rating-badge { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.4); padding: 3px 8px; border-radius: 6px; font-size: 11px; color: #fbbf24; }
+        .movie-art { font-size: 50px; margin: 20px 0; }
+        .movie-title { font-size: 16px; font-weight: 700; width: 100%; margin-bottom: 8px; }
+        .movie-meta { font-size: 12px; color: #9ca3af; width: 100%; margin-bottom: 4px; }
+        
+        .card-footer { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
+        .price { font-size: 16px; font-weight: 800; color: #facc15; }
+        .open-modal-btn { width: 100%; background-color: #2563eb; color: white; border: none; padding: 8px; border-radius: 6px; font-weight: 600; margin-top: 15px; cursor: pointer; }
+
+        /* Interactive Modal Styles */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 100; }
+        .modal-content { background: #111827; border: 1px solid #1f2937; padding: 30px; border-radius: 12px; text-align: center; max-width: 450px; width: 90%; }
+        .cinema-screen { background: #374151; height: 8px; border-radius: 4px; margin: 15px 0 25px 0; box-shadow: 0px 4px 12px rgba(255,255,255,0.2); }
+        .screen-label { font-size: 11px; color: #6b7280; text-transform: uppercase; margin-bottom: 20px; }
+        
+        .seat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px; justify-content: center; }
+        .seat { background: #374151; color: white; padding: 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; user-select: none; }
+        .seat:hover { background: #4b5563; }
+        .seat.selected { background: #10b981; }
+        .seat.vip-tier { border: 1.5px dashed #facc15; }
+
+        .tier-legend { font-size: 11px; color: #9ca3af; margin-bottom: 20px; }
+        
+        .promo-container { margin: 15px 0; text-align: left; }
+        .promo-container label { font-size: 12px; color: #9ca3af; display: block; margin-bottom: 5px; }
+        .promo-input { width: 100%; padding: 8px 12px; background: #1f2937; border: 1px solid #374151; border-radius: 6px; color: white; text-transform: uppercase; }
+
+        .live-price-summary { background: #1f2937; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 13px; font-weight: bold; color: #facc15; text-align: left; }
+
+        .modal-close { background: #4b5563; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-right: 10px; }
+        .modal-confirm { background: #10b981; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+        .modal-confirm:disabled { background: #1f2937; color: #4b5563; cursor: not-allowed; }
+
+        .alert-box { background-color: #064e3b; color: #34d399; padding: 12px; border-radius: 8px; max-width: 500px; margin: 0 auto 20px auto; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">🎬 CineBook</div>
+        <div class="nav-right">
+            <ul class="nav-links">
+                <li><a class="active" href="/booking">Movies</a></li>
+                <li><a href="/history">History</a></li>
+            </ul>
+            <form class="login-box" th:action="@{/login}" method="post">
+                <input type="text" name="username" placeholder="Switch Profile..." required>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h1>Your Cinema, Your Way</h1>
+        <div class="user-status" th:text="'Active User: 👤 ' + ${user}">👤 Guest User</div>
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search movies by title...">
+    </div>
+
+    <div class="main-container">
+        <div class="alert-box" th:if="${message}" th:text="${message}"></div>
+
+        <div class="movie-grid">
+            <div th:each="movie : ${movies}" class="movie-card" th:data-title="${movie.title.toLowerCase()}">
+                <div class="rating-badge" th:text="'★ ' + ${movie.rating}">★ 0.0</div>
+                <div class="movie-art" th:text="${movie.emoji}">🎬</div>
+                <div class="movie-title" th:text="${movie.title}">Movie Name</div>
+                <div class="movie-meta" th:text="'🕒 ' + ${movie.time}">Time</div>
+                <div class="movie-meta" th:text="'🎟️ ' + ${movie.availableSeats} + ' seats left'">Seats</div>
+                <div class="card-footer">
+                    <div class="price" th:text="'₹' + ${movie.price}">₹0</div>
+                </div>
+                <button class="open-modal-btn" 
+                        th:data-id="${movie.id}" 
+                        th:data-title="${movie.title}" 
+                        th:data-baseprice="${movie.price}"
+                        onclick="openSeatModal(this)">Book Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="seatModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalMovieTitle">Select Your Seat</h3>
+            <div class="cinema-screen"></div>
+            <div class="screen-label">SCREEN THIS WAY</div>
+            
+            <div class="seat-grid">
+                <div class="seat" onclick="selectSeat(this)">A-1</div>
+                <div class="seat" onclick="selectSeat(this)">A-2</div>
+                <div class="seat" onclick="selectSeat(this)">A-3</div>
+                <div class="seat" onclick="selectSeat(this)">B-1</div>
+                <div class="seat" onclick="selectSeat(this)">B-2</div>
+                <div class="seat" onclick="selectSeat(this)">B-3</div>
+                <div class="seat vip-tier" onclick="selectSeat(this)">C-1 VIP</div>
+                <div class="seat vip-tier" onclick="selectSeat(this)">C-2 VIP</div>
+                <div class="seat vip-tier" onclick="selectSeat(this)">C-3 VIP</div>
+            </div>
+            <div class="tier-legend">💡 Note: Row C is VIP Lounge (+₹50)</div>
+
+            <div class="live-price-summary" id="priceSummary">
+                Selected Seat: None <br> Estimated Price: ₹0
+            </div>
+
+            <form th:action="@{/book}" method="post">
+                <input type="hidden" id="modalMovieId" name="movieId">
+                <input type="hidden" id="modalSelectedSeat" name="selectedSeat">
+                
+                <div class="promo-container">
+                    <label>Have a Promo Code?</label>
+                    <input type="text" class="promo-input" name="promoCode" placeholder="Try CINE50...">
+                </div>
+
+                <button type="button" class="modal-close" onclick="closeSeatModal()">Cancel</button>
+                <button type="submit" class="modal-confirm" id="submitBookingBtn" disabled>Confirm Seat</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let selectedMovieBasePrice = 0;
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase().trim();
+            document.querySelectorAll('.movie-card').forEach(card => {
+                card.getAttribute('data-title').includes(term) ? card.classList.remove('hidden') : card.classList.add('hidden');
+            });
+        });
+
+        function openSeatModal(button) {
+            const id = button.getAttribute('data-id');
+            const title = button.getAttribute('data-title');
+            selectedMovieBasePrice = parseFloat(button.getAttribute('data-baseprice'));
+
+            document.getElementById('modalMovieId').value = id;
+            document.getElementById('modalMovieTitle').innerText = "Pick a seat for: " + title;
+            document.getElementById('priceSummary').innerHTML = `Selected Seat: None <br> Estimated Base Price: ₹${selectedMovieBasePrice}`;
+            document.getElementById('seatModal').style.display = 'flex';
+        }
+
+        function closeSeatModal() {
+            document.getElementById('seatModal').style.display = 'none';
+            document.querySelectorAll('.seat').forEach(s => s.classList.remove('selected'));
+            document.getElementById('submitBookingBtn').disabled = true;
+        }
+
+        function selectSeat(element) {
+            document.querySelectorAll('.seat').forEach(s => s.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            // Extract core seat ID text
+            const fullSeatText = element.innerText;
+            const absoluteSeatId = fullSeatText.split(" ")[0]; 
+            
+            document.getElementById('modalSelectedSeat').value = absoluteSeatId;
+            document.getElementById('submitBookingBtn').disabled = false;
+
+            // Compute visual frontend estimate summary
+            let finalEstimate = selectedMovieBasePrice;
+            if(absoluteSeatId.startsWith("C")) {
+                finalEstimate += 50;
+            }
+            document.getElementById('priceSummary').innerHTML = `Selected Seat: ${fullSeatText} <br> Calculated Total: ₹${finalEstimate}`;
+        }
+    </script>
+</body>
+</html>
